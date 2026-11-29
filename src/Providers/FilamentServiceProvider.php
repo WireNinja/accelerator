@@ -123,7 +123,7 @@ final class FilamentServiceProvider extends ServiceProvider
         Table::configureUsing(static function (Table $table): void {
             $table
                 ->defaultSort('id', 'desc')
-                ->deferLoading()
+                ->lazyLoaded()
                 ->deferFilters()
                 ->deferColumnManager()
                 ->stackedOnMobile()

@@ -6,6 +6,7 @@ namespace WireNinja\Accelerator\Tests\Feature;
 
 use Filament\Facades\Filament;
 use Filament\FilamentManager;
+use Filament\Notifications\NotificationMailbox;
 use Filament\Panel;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\Request;
@@ -31,6 +32,9 @@ final class GoogleAuthControllerTest extends TestCase
     protected function defineEnvironment($app): void
     {
         $app['config']->set('session.driver', 'array');
+        $app['config']->set('cache.default', 'array');
+        // Match the scoped lifetime registered by Filament's notifications provider.
+        $app->scoped(NotificationMailbox::class);
     }
 
     public function test_it_always_prompts_google_to_select_an_account(): void
@@ -117,8 +121,9 @@ final class GoogleAuthControllerTest extends TestCase
 
     private function assertDangerNotification(string $title): void
     {
-        /** @var array<int, array<string, mixed>> $notifications */
-        $notifications = session('filament.notifications', []);
+        $mailbox = app(NotificationMailbox::class);
+        $mailbox->flush();
+        $notifications = $mailbox->pull();
 
         $this->assertCount(1, $notifications);
         $this->assertSame($title, $notifications[0]['title']);

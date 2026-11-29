@@ -112,6 +112,10 @@ final class CoreServiceProvider extends ServiceProvider
 
     private function configureBackup(): void
     {
+        if (! config('accelerator.backup.enabled', true)) {
+            return;
+        }
+
         $disks = array_values(array_filter(Arr::wrap(Config::get('accelerator.backup.disks', ['local'])), is_string(...)));
 
         if (Config::get('accelerator.backup.s3.enabled', true)) {
@@ -150,6 +154,10 @@ final class CoreServiceProvider extends ServiceProvider
 
     private function configureBackupFilesystem(): void
     {
+        if (! config('accelerator.backup.enabled', true)) {
+            return;
+        }
+
         if (! config('accelerator.backup.s3.enabled', true)) {
             return;
         }

@@ -20,8 +20,17 @@ final readonly class ApplicationFinalizer
         $this->operation($journal, 'application.autoload', fn () => $runner->run(['composer', 'dump-autoload', '--no-interaction'], $root));
         $this->publishApplicationMigrations($journal);
         $this->operation($journal, 'application.database-file', $this->ensureLocalDatabase(...));
-        $this->operation($journal, 'application.language.add', fn () => $runner->run(['php', 'artisan', 'lang:add', 'id', '--no-interaction'], $root));
-        $this->operation($journal, 'application.language.update', fn () => $runner->run(['php', 'artisan', 'lang:update', '--no-interaction'], $root));
+        // Language publishers are optional build tools, not runtime dependencies.
+        $commands = $runner->capture(['php', 'artisan', 'list', '--raw'], $root);
+
+        if ($commands === '') {
+            throw new RuntimeException('Unable to inspect application commands before language setup.');
+        }
+
+        if (preg_match('/^lang:add\s/m', $commands) === 1) {
+            $this->operation($journal, 'application.language.add', fn () => $runner->run(['php', 'artisan', 'lang:add', 'id', '--no-interaction'], $root));
+            $this->operation($journal, 'application.language.update', fn () => $runner->run(['php', 'artisan', 'lang:update', '--no-interaction'], $root));
+        }
         $this->operation($journal, 'application.database.rebuild', fn () => $runner->run(['php', 'artisan', 'migrate:fresh', '--seed', '--force', '--no-interaction'], $root));
         $this->operation($journal, 'application.storage-link', fn () => $runner->run(['php', 'artisan', 'storage:link', '--force', '--no-interaction'], $root));
         $this->operation($journal, 'application.shield', fn () => $runner->run(['php', 'artisan', 'shield:safe-regenerate', '--no-interaction'], $root));

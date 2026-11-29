@@ -73,7 +73,7 @@ final class PanelPreset
                 Authenticate::class,
             ])
             ->databaseNotifications()
-            ->databaseNotificationsPolling(null)
+            ->databaseNotificationsPollingInterval(null)
             ->broadcasting(static fn (): bool => config('broadcasting.default') === 'reverb')
             ->spa()
             ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
